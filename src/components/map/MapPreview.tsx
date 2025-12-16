@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { MapPin, ExternalLink, Loader2 } from 'lucide-react';
@@ -6,7 +6,8 @@ import { getGoogleMapsUrl } from '../../utils/geocoding';
 import { useGeocoding } from '../../hooks/useGeocoding';
 
 // Fix for default marker icon in Leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+// @ts-ignore - Leaflet internals
+delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
   iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
@@ -30,10 +31,18 @@ function MapUpdater({ center }: { center: [number, number] }) {
 export function MapPreview({ address, onCoordinatesChange }: MapPreviewProps) {
   const { coordinates, loading, error } = useGeocoding(address);
 
-  // Notify parent when coordinates change
+  // Use ref to store callback to prevent re-render issues
+  const onCoordinatesChangeRef = useRef(onCoordinatesChange);
+
+  // Update ref when callback changes
   useEffect(() => {
-    onCoordinatesChange?.(coordinates);
-  }, [coordinates, onCoordinatesChange]);
+    onCoordinatesChangeRef.current = onCoordinatesChange;
+  }, [onCoordinatesChange]);
+
+  // Notify parent when coordinates change - use ref to avoid infinite re-renders
+  useEffect(() => {
+    onCoordinatesChangeRef.current?.(coordinates);
+  }, [coordinates]); // Remove onCoordinatesChange from dependencies
 
   if (!address || address.length < 5) {
     return (

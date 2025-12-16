@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Clock, Plus, AlertCircle } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -17,7 +18,7 @@ interface ScheduleTimingsProps {
   updateSetTime: (id: string, entry: SetTime) => void;
 }
 
-export function ScheduleTimings({
+export const ScheduleTimings = memo(function ScheduleTimings({
   data,
   updateField,
   visibility,
@@ -187,4 +188,4 @@ export function ScheduleTimings({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

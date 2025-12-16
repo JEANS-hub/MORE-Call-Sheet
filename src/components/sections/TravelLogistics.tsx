@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Car, Hotel, Truck, ShoppingBag } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -13,7 +14,7 @@ interface TravelLogisticsProps {
   toggleField: (field: string, value: boolean) => void;
 }
 
-export function TravelLogistics({
+export const TravelLogistics = memo(function TravelLogistics({
   data,
   updateField,
   visibility,
@@ -205,4 +206,4 @@ export function TravelLogistics({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

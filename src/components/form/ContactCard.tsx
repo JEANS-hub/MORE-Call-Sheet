@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Trash2, User } from 'lucide-react';
 import { TextInput } from './TextInput';
 import type { Contact } from '../../types/callsheet';
@@ -11,7 +12,7 @@ interface ContactCardProps {
   rolePlaceholder?: string;
 }
 
-export function ContactCard({
+export const ContactCard = memo(function ContactCard({
   contact,
   onChange,
   onRemove,
@@ -69,4 +70,4 @@ export function ContactCard({
       </div>
     </div>
   );
-}
+});

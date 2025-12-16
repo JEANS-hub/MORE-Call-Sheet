@@ -1,5 +1,10 @@
 import type { CallSheetData, FieldVisibility } from '../types/callsheet';
 
+// Type for serialized CallSheetData (Date converted to string)
+type SerializedCallSheetData = Omit<CallSheetData, 'eventDate'> & {
+  eventDate: string | null;
+};
+
 export interface SavedCallSheet {
   id: string;
   name: string;
@@ -25,7 +30,7 @@ function generateId(): string {
 }
 
 // Serialize CallSheetData (convert Date objects to ISO strings)
-function serializeCallSheet(data: CallSheetData): any {
+function serializeCallSheet(data: CallSheetData): SerializedCallSheetData {
   return {
     ...data,
     eventDate: data.eventDate ? data.eventDate.toISOString() : null,
@@ -33,7 +38,7 @@ function serializeCallSheet(data: CallSheetData): any {
 }
 
 // Deserialize CallSheetData (convert ISO strings back to Date objects)
-function deserializeCallSheet(data: any): CallSheetData {
+function deserializeCallSheet(data: SerializedCallSheetData): CallSheetData {
   return {
     ...data,
     eventDate: data.eventDate ? new Date(data.eventDate) : null,
@@ -67,12 +72,12 @@ export function saveCallSheet(
     const metadata = listSavedCallSheets();
     const existingIndex = metadata.findIndex(m => m.id === id);
 
-    const savedSheet: SavedCallSheet = {
+    const savedSheet = {
       id,
       name,
       createdAt: existingIndex >= 0 ? metadata[existingIndex].createdAt : now,
       updatedAt: now,
-      data: serializeCallSheet(data) as CallSheetData,
+      data: serializeCallSheet(data),
       visibility,
     };
 
@@ -98,7 +103,10 @@ export function saveCallSheet(
 
     localStorage.setItem(METADATA_KEY, JSON.stringify(metadata));
 
-    return savedSheet;
+    return {
+      ...savedSheet,
+      data: data, // Return the original unserialized data for the return type
+    };
   } catch (error) {
     console.error('Error saving call sheet:', error);
     throw new Error('Failed to save call sheet. Storage may be full.');
@@ -116,7 +124,7 @@ export function loadCallSheet(id: string): SavedCallSheet | null {
     // Deserialize the data (convert date strings back to Date objects)
     return {
       ...saved,
-      data: deserializeCallSheet(saved.data),
+      data: deserializeCallSheet(saved.data as SerializedCallSheetData),
     };
   } catch (error) {
     console.error('Error loading call sheet:', error);
@@ -224,7 +232,7 @@ export async function importCallSheet(file: File): Promise<SavedCallSheet> {
         // Deserialize dates
         const deserialized: SavedCallSheet = {
           ...saved,
-          data: deserializeCallSheet(saved.data),
+          data: deserializeCallSheet(saved.data as SerializedCallSheetData),
         };
 
         resolve(deserialized);

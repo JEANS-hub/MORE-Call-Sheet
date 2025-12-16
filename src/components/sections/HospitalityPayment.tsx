@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Coffee, DollarSign, Ticket, ListChecks } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -12,7 +13,7 @@ interface HospitalityPaymentProps {
   toggleField: (field: string, value: boolean) => void;
 }
 
-export function HospitalityPayment({
+export const HospitalityPayment = memo(function HospitalityPayment({
   data,
   updateField,
   visibility,
@@ -125,4 +126,4 @@ export function HospitalityPayment({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

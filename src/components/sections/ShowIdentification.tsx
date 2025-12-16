@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Music } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -13,7 +14,7 @@ interface ShowIdentificationProps {
   toggleField: (field: string, value: boolean) => void;
 }
 
-export function ShowIdentification({
+export const ShowIdentification = memo(function ShowIdentification({
   data,
   updateField,
   visibility,
@@ -107,4 +108,4 @@ export function ShowIdentification({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

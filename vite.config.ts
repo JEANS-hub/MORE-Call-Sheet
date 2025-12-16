@@ -7,5 +7,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'pdf-renderer': ['@react-pdf/renderer'],
+          'map-vendor': ['react-leaflet', 'leaflet'],
+          'form-vendor': ['react-datepicker', 'date-fns'],
+          'icons': ['lucide-react'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
   },
 })

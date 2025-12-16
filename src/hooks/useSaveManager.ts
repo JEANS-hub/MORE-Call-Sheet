@@ -51,18 +51,15 @@ export function useSaveManager({ formData, visibility, onLoad }: UseSaveManagerP
       clearTimeout(autoSaveTimeoutRef.current);
     }
 
-    // Create serialized version of current data for comparison
-    const currentDataString = JSON.stringify({ formData, visibility });
+    // Debounce and save
+    autoSaveTimeoutRef.current = setTimeout(() => {
+      const currentDataString = JSON.stringify({ formData, visibility });
 
-    // Check if data has changed
-    if (currentDataString !== lastSavedDataRef.current) {
-      setHasUnsavedChanges(true);
-
-      // Set new timeout for auto-save
-      autoSaveTimeoutRef.current = setTimeout(() => {
+      // Only save if data actually changed
+      if (currentDataString !== lastSavedDataRef.current) {
         try {
-          // Find or create auto-save
-          const autoSaveMetadata = savedSheets.find(s => s.name === AUTO_SAVE_NAME);
+          const metadata = listSavedCallSheets();
+          const autoSaveMetadata = metadata.find(s => s.name === AUTO_SAVE_NAME);
 
           persistSaveCallSheet(
             AUTO_SAVE_NAME,
@@ -75,14 +72,22 @@ export function useSaveManager({ formData, visibility, onLoad }: UseSaveManagerP
           setLastAutoSaveTime(new Date());
           setHasUnsavedChanges(false);
 
-          // If this is a new auto-save, refresh the list
+          // Only refresh list if this was a new auto-save
           if (!autoSaveMetadata) {
-            refreshSavesList();
+            setSavedSheets(listSavedCallSheets().sort((a, b) =>
+              new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+            ));
           }
         } catch (error) {
           console.error('Auto-save failed:', error);
         }
-      }, AUTO_SAVE_DELAY);
+      }
+    }, AUTO_SAVE_DELAY);
+
+    // Mark as having unsaved changes immediately
+    const currentDataString = JSON.stringify({ formData, visibility });
+    if (currentDataString !== lastSavedDataRef.current) {
+      setHasUnsavedChanges(true);
     }
 
     return () => {
@@ -90,7 +95,7 @@ export function useSaveManager({ formData, visibility, onLoad }: UseSaveManagerP
         clearTimeout(autoSaveTimeoutRef.current);
       }
     };
-  }, [formData, visibility, savedSheets, refreshSavesList]);
+  }, [formData, visibility]); // Only depend on actual data
 
   // Save call sheet with a custom name
   const saveAs = useCallback((name: string): boolean => {

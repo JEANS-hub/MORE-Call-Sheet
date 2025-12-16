@@ -1,6 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, lazy, Suspense } from 'react';
+import { MapPin } from 'lucide-react';
 import { TextInput } from './TextInput';
-import { MapPreview } from '../map/MapPreview';
+
+const MapPreview = lazy(() => import('../map/MapPreview').then(m => ({
+  default: m.MapPreview
+})));
 
 interface AddressWithMapProps {
   value: string;
@@ -31,10 +35,17 @@ export function AddressWithMap({
         onChange={onChange}
         placeholder={placeholder}
       />
-      <MapPreview
-        address={value}
-        onCoordinatesChange={handleCoordinatesChange}
-      />
+      <Suspense fallback={
+        <div className="bg-gray-100 rounded-lg p-6 text-center text-callsheet-muted">
+          <MapPin className="w-8 h-8 mx-auto mb-2 opacity-50" />
+          <p className="text-sm">Loading map...</p>
+        </div>
+      }>
+        <MapPreview
+          address={value}
+          onCoordinatesChange={handleCoordinatesChange}
+        />
+      </Suspense>
     </div>
   );
 }

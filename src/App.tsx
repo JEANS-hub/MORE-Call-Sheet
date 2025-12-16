@@ -1,5 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
-import { pdf } from '@react-pdf/renderer';
+import { useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { FileDown, RotateCcw, Eye } from 'lucide-react';
 
 import { Header } from './components/ui/Header';
@@ -10,7 +9,13 @@ import { PersonnelContacts } from './components/sections/PersonnelContacts';
 import { TravelLogistics } from './components/sections/TravelLogistics';
 import { HospitalityPayment } from './components/sections/HospitalityPayment';
 import { NotesInstructions } from './components/sections/NotesInstructions';
-import { CallSheetPDF } from './components/pdf/PDFDocument';
+
+// Lazy load PDF component
+const CallSheetPDF = lazy(() =>
+  import('./components/pdf/PDFDocument').then(module => ({
+    default: module.CallSheetPDF
+  }))
+);
 import { SaveStatusBar } from './components/save/SaveStatusBar';
 import { SaveCallSheetModal } from './components/save/SaveCallSheetModal';
 import { LoadCallSheetModal } from './components/save/LoadCallSheetModal';
@@ -69,14 +74,18 @@ function App() {
   const handleGeneratePDF = async () => {
     setIsGenerating(true);
     try {
+      // Dynamic import of pdf function
+      const { pdf } = await import('@react-pdf/renderer');
+
       const blob = await pdf(
-        <CallSheetPDF data={formData} visibility={visibility} />
+        <Suspense fallback={null}>
+          <CallSheetPDF data={formData} visibility={visibility} />
+        </Suspense>
       ).toBlob();
 
       const url = URL.createObjectURL(blob);
       const filename = generateFileName(formData.showName, formData.eventDate);
 
-      // Create download link
       const link = document.createElement('a');
       link.href = url;
       link.download = filename;
@@ -84,7 +93,6 @@ function App() {
       link.click();
       document.body.removeChild(link);
 
-      // Cleanup
       setTimeout(() => URL.revokeObjectURL(url), 100);
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -97,8 +105,13 @@ function App() {
   const handlePreviewPDF = async () => {
     setIsGenerating(true);
     try {
+      // Dynamic import of pdf function
+      const { pdf } = await import('@react-pdf/renderer');
+
       const blob = await pdf(
-        <CallSheetPDF data={formData} visibility={visibility} />
+        <Suspense fallback={null}>
+          <CallSheetPDF data={formData} visibility={visibility} />
+        </Suspense>
       ).toBlob();
 
       const url = URL.createObjectURL(blob);

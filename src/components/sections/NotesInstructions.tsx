@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FileText, Wifi, AlertTriangle, Lightbulb } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -12,7 +13,7 @@ interface NotesInstructionsProps {
   toggleField: (field: string, value: boolean) => void;
 }
 
-export function NotesInstructions({
+export const NotesInstructions = memo(function NotesInstructions({
   data,
   updateField,
   visibility,
@@ -147,4 +148,4 @@ export function NotesInstructions({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

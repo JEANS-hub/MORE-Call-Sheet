@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Users, Plus, UserCircle } from 'lucide-react';
 import { FormSection } from '../form/FormSection';
 import { FieldWrapper } from '../form/FieldWrapper';
@@ -18,7 +19,7 @@ interface PersonnelContactsProps {
   updateCrewMember: (id: string, contact: Contact) => void;
 }
 
-export function PersonnelContacts({
+export const PersonnelContacts = memo(function PersonnelContacts({
   data,
   updateField,
   visibility,
@@ -214,4 +215,4 @@ export function PersonnelContacts({
       </FieldWrapper>
     </FormSection>
   );
-}
+});

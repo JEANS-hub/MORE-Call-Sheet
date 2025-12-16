@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { FileDown, RotateCcw, Eye } from 'lucide-react';
 
 import { Header } from './components/ui/Header';
@@ -10,12 +10,7 @@ import { TravelLogistics } from './components/sections/TravelLogistics';
 import { HospitalityPayment } from './components/sections/HospitalityPayment';
 import { NotesInstructions } from './components/sections/NotesInstructions';
 
-// Lazy load PDF component
-const CallSheetPDF = lazy(() =>
-  import('./components/pdf/PDFDocument').then(module => ({
-    default: module.CallSheetPDF
-  }))
-);
+import { CallSheetPDF } from './components/pdf/PDFDocument';
 import { SaveStatusBar } from './components/save/SaveStatusBar';
 import { SaveCallSheetModal } from './components/save/SaveCallSheetModal';
 import { LoadCallSheetModal } from './components/save/LoadCallSheetModal';
@@ -78,9 +73,7 @@ function App() {
       const { pdf } = await import('@react-pdf/renderer');
 
       const blob = await pdf(
-        <Suspense fallback={null}>
-          <CallSheetPDF data={formData} visibility={visibility} />
-        </Suspense>
+        <CallSheetPDF data={formData} visibility={visibility} />
       ).toBlob();
 
       const url = URL.createObjectURL(blob);
@@ -109,9 +102,7 @@ function App() {
       const { pdf } = await import('@react-pdf/renderer');
 
       const blob = await pdf(
-        <Suspense fallback={null}>
-          <CallSheetPDF data={formData} visibility={visibility} />
-        </Suspense>
+        <CallSheetPDF data={formData} visibility={visibility} />
       ).toBlob();
 
       const url = URL.createObjectURL(blob);
